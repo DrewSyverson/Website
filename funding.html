@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funding — Drew Syverson</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="zoom.js"></script>
+</head>
+<body>
+    <div class="page">
+        <h1>Funding</h1>
+        <div class="cols" style="grid-template-columns: minmax(0, 2fr) minmax(0, 1fr)">
+            <div>
+                <h2 id="grants">Grants <span class="muted" id="grant-total"></span></h2>
+                <div class="yl" id="grants-list" style="row-gap:8px"></div>
+
+                <h2 id="fellowships" style="margin-top:28px">Fellowships and awards <span class="muted" id="fellow-total"></span></h2>
+                <div class="yl" id="fellow-list" style="row-gap:8px"></div>
+            </div>
+            <div>
+                <h2>Summary</h2>
+                <div class="yl" style="grid-template-columns: 120px 1fr" id="summary"></div>
+                <p class="muted" style="margin-top:14px">Amounts are the portions listed on the CV. Agencies: U.S. Department of Energy (Basic Energy Sciences, ARPA-E), NASA Space Grant (NC, CT), Yale Center for Natural Carbon Capture, Project Vesta.</p>
+            </div>
+        </div>
+    </div>
+    <script src="data.js"></script>
+    <script>
+        const $ = s => document.querySelector(s);
+        const money = n => '$' + n.toLocaleString('en-US');
+        $('#grants-list').innerHTML = GRANTS.map(g => `<div class="y">${g.years.replace(' – ', '–')}</div><div class="e"><span class="t">${g.title}</span><br>${g.agency} (${money(g.amount)})<br><span class="muted">${g.role}</span></div>`).join('');
+        $('#fellow-list').innerHTML = FELLOWSHIPS.map(f => `<div class="y">${f.years.replace(/ – /g, '–')}</div><div class="e"><span class="t">${f.name}</span>${f.amount ? ' (' + money(f.amount) + ')' : ''}<br>${f.inst}${f.desc ? '<br><span class="muted">' + f.desc + '</span>' : ''}</div>`).join('');
+        const gt = GRANTS.reduce((a, g) => a + g.amount, 0), ft = FELLOWSHIPS.reduce((a, f) => a + (f.amount || 0), 0);
+        $('#grant-total').textContent = '— total ' + money(gt);
+        $('#fellow-total').textContent = '— total ' + money(ft);
+        const byAgency = {};
+        GRANTS.forEach(g => { const k = /DOE|ARPA/.test(g.agency) ? 'DOE / ARPA-E' : /NASA/.test(g.agency) ? 'NASA Space Grant' : /Vesta/.test(g.agency) ? 'Project Vesta' : 'Yale NCC'; byAgency[k] = (byAgency[k] || 0) + g.amount; });
+        $('#summary').innerHTML = Object.entries(byAgency).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="y">${k}</div><div>${money(v)}</div>`).join('') + `<div class="y" style="margin-top:6px">Grants</div><div style="margin-top:6px">${money(gt)}</div><div class="y">Fellowships</div><div>${money(ft)}</div><div class="y"><b>Total</b></div><div><b>${money(gt + ft)}</b></div>`;
+    </script>
+</body>
+</html>

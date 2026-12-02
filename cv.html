@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV — Drew Syverson</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="zoom.js"></script>
+    <style>
+        .cv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; margin-bottom: 18px; }
+        .filters { display: flex; gap: 10px; flex-wrap: wrap; }
+        .filters label { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; color: rgba(0,0,0,0.5); }
+        .filters label.on { color: #000; }
+        .filters input { display: none; }
+        .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: currentColor; }
+
+        /* ---- timeline view ---- */
+        .tl { position: relative; padding-left: 90px; }
+        .tl::before { content: ''; position: absolute; left: 60px; top: 4px; bottom: 0; border-left: 1px solid rgba(0,0,0,0.35); }
+        .tl .year { position: relative; min-height: 28px; padding: 0 0 14px; }
+        .tl .year > .ylabel { position: absolute; left: -90px; width: 52px; text-align: right; top: 0; }
+        .tl .year > .ylabel::after { content: ''; position: absolute; right: -34px; top: 6px; width: 7px; height: 1px; background: rgba(0,0,0,0.5); }
+        .tl .ev { position: relative; display: grid; grid-template-columns: 14px 110px 1fr; column-gap: 8px; margin-bottom: 5px; align-items: baseline; max-width: 720px; }
+        .tl .ev .dot { position: relative; top: -1px; }
+        .tl .ev .kind { color: rgba(0,0,0,0.5); font-size: 10px; }
+        .tl .ev .span { color: rgba(0,0,0,0.5); }
+        .tl .ev .bar { display: inline-block; height: 3px; vertical-align: middle; margin-left: 6px; background: currentColor; opacity: 0.35; }
+        .tl .ev .t { }
+        .tl .ev .w { color: rgba(0,0,0,0.6); }
+        .tl .year.empty { min-height: 18px; padding-bottom: 0; }
+        .tl .year.empty > .ylabel { color: rgba(0,0,0,0.35); }
+
+        /* ---- list view ---- */
+        .lv h2 { margin-top: 22px; }
+        .lv .yl { row-gap: 4px; max-width: 760px; }
+
+        @media (max-width: 600px) {
+            .tl { padding-left: 56px; } .tl::before { left: 40px; }
+            .tl .year > .ylabel { left: -56px; width: 34px; } .tl .year > .ylabel::after { display: none; }
+            .tl .ev { grid-template-columns: 14px 1fr; } .tl .ev .kind { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page wide">
+        <div class="cv-head">
+            <h1 style="margin:0">Drew D. Syverson <span class="muted">— Curriculum Vitae</span></h1>
+            <div class="ctl" style="margin:0">
+                <button id="b-tl" class="on">Timeline</button><span class="sep">/</span><button id="b-ls">List</button>
+                <span class="sep">·</span>
+                <a href="pdf/CV_Syverson.pdf" target="_blank" class="muted">Full CV (PDF) ↗</a>
+            </div>
+        </div>
+
+        <div class="cv-head" style="margin-bottom:28px">
+            <div class="filters" id="filters"></div>
+            <button id="clear" class="muted" style="font:inherit;background:none;border:0;cursor:pointer">Clear filters</button>
+        </div>
+
+        <div id="view"></div>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        const view = document.getElementById('view');
+        const filtersEl = document.getElementById('filters');
+        const KINDS = Object.keys(KIND_META);
+        let active = new Set(KINDS);
+        let mode = 'tl';
+
+        /* filters */
+        KINDS.forEach(k => {
+            const l = document.createElement('label'); l.className = 'on'; l.style.color = '';
+            l.innerHTML = `<input type="checkbox" checked><span class="dot" style="color:${KIND_META[k].color}"></span>${KIND_META[k].label}`;
+            l.querySelector('input').addEventListener('change', e => {
+                if (e.target.checked) active.add(k); else active.delete(k);
+                l.classList.toggle('on', e.target.checked); render();
+            });
+            filtersEl.appendChild(l);
+        });
+        document.getElementById('clear').onclick = () => {
+            const allOn = active.size === KINDS.length;
+            active = allOn ? new Set() : new Set(KINDS);
+            filtersEl.querySelectorAll('label').forEach(l => { l.querySelector('input').checked = !allOn; l.classList.toggle('on', !allOn); });
+            render();
+        };
+        document.getElementById('b-tl').onclick = () => setMode('tl');
+        document.getElementById('b-ls').onclick = () => setMode('ls');
+        function setMode(m) { mode = m; document.getElementById('b-tl').classList.toggle('on', m === 'tl'); document.getElementById('b-ls').classList.toggle('on', m === 'ls'); render(); }
+
+        const evs = () => CV_EVENTS.filter(e => active.has(e.kind));
+        const spanText = e => e.end === null ? `${e.start} –` : e.end === e.start ? '' : `${e.start} – ${e.end}`;
+        const PX_PER_YEAR = 10;
+        const barHTML = e => {
+            const yrs = (e.end === null ? 2027 : e.end) - e.start;
+            return yrs > 0 ? `<span class="bar" style="width:${Math.min(80, yrs * PX_PER_YEAR)}px;color:${KIND_META[e.kind].color}"></span>` : '';
+        };
+
+        function renderTimeline() {
+            const items = evs();
+            const years = [...new Set(CV_EVENTS.map(e => e.start))].sort((a, b) => b - a);
+            const maxY = Math.max(...years), minY = Math.min(...years);
+            let html = '<div class="tl">';
+            for (let y = maxY; y >= minY; y--) {
+                const here = items.filter(e => e.start === y).sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind));
+                if (!here.length) { html += `<div class="year empty"><div class="ylabel">${y}</div></div>`; continue; }
+                html += `<div class="year"><div class="ylabel">${y}</div>`;
+                here.forEach(e => {
+                    const m = KIND_META[e.kind];
+                    html += `<div class="ev"><span class="dot" style="color:${m.color}"></span><span class="kind">${m.label}<span class="span"> ${spanText(e)}</span></span><span><span class="t">${e.title}</span>${barHTML(e)}${e.where ? `<br><span class="w">${e.where}</span>` : ''}${e.desc ? `<br><span class="w">${e.desc}</span>` : ''}</span></div>`;
+                });
+                html += '</div>';
+            }
+            view.innerHTML = html + '</div>';
+        }
+
+        function renderList() {
+            const items = evs();
+            let html = '<div class="lv">';
+            KINDS.forEach(k => {
+                const rows = items.filter(e => e.kind === k).sort((a, b) => b.start - a.start);
+                if (!rows.length) return;
+                html += `<h2>${KIND_META[k].label}s</h2><div class="yl">` + rows.map(e =>
+                    `<div class="y">${e.end === null ? e.start + ' –' : e.end === e.start ? e.start : e.start + '–' + String(e.end).slice(2)}</div><div class="e"><span class="t">${e.title}</span>${e.where ? ', ' + e.where : ''}${e.desc ? ` <span class="muted">${e.desc}</span>` : ''}</div>`
+                ).join('') + '</div>';
+            });
+            view.innerHTML = html + '</div>';
+        }
+
+        function render() { mode === 'tl' ? renderTimeline() : renderList(); }
+        render();
+    </script>
+</body>
+</html>

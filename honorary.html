@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Honorary Members — Drew Syverson</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="zoom.js"></script>
+</head>
+<body>
+    <div class="page">
+        <h1>Honorary Members</h1>
+        <div class="cols" id="hon" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 32px"></div>
+    </div>
+    <script src="data.js"></script>
+    <script>
+        const r = document.getElementById('hon');
+        HONORARY.forEach(h => { const f = document.createElement('figure'); f.innerHTML = `<img src="${h.img}" alt="${h.name}" style="aspect-ratio:1;object-fit:cover"><figcaption><span class="t">${h.name}</span></figcaption>`; r.appendChild(f); });
+    </script>
+</body>
+</html>

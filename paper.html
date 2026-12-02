@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paper — Drew Syverson</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="zoom.js"></script>
+    <style>html, body { height: 100%; }</style>
+</head>
+<body>
+    <div class="viewer-head">
+        <div id="cite"></div>
+        <div class="links" id="links"></div>
+    </div>
+    <div id="viewer"></div>
+    <script src="data.js"></script>
+    <script>
+        const n = parseInt(new URLSearchParams(location.search).get('n'), 10);
+        const p = PUBLICATIONS.find(x => x.n === n);
+        const viewer = document.getElementById('viewer'), cite = document.getElementById('cite'), links = document.getElementById('links');
+        if (!p) { cite.textContent = 'Paper not found.'; }
+        else {
+            const first = p.authors.replace(/[*†]/g, '').split(',')[0].trim();
+            document.title = `${first} et al. ${p.year} — Drew Syverson`;
+            cite.innerHTML = `<span class="t"><em>${p.title}</em></span><br><span class="muted">${p.authors} (${p.year}). ${p.journal}${p.vol ? ', ' + p.vol : ''}.</span>`;
+            const scholar = 'https://scholar.google.com/scholar?q=' + encodeURIComponent(p.title);
+            links.innerHTML = (p.doi ? `<a href="https://doi.org/${p.doi}" target="_blank">DOI ↗</a>` : '') +
+                              (p.pdf ? `<a href="${p.pdf}" target="_blank">PDF ↗</a>` : '') +
+                              `<a href="${scholar}" target="_blank">Scholar ↗</a>`;
+            if (p.pdf) { viewer.className = 'viewer'; viewer.innerHTML = `<iframe src="${p.pdf}"></iframe>`; }
+            else if (p.doi) { viewer.className = 'viewer'; viewer.innerHTML = `<iframe src="https://doi.org/${p.doi}"></iframe>`; }
+            else {
+                viewer.className = 'page';
+                viewer.innerHTML = `<h2>PDF not yet added</h2><p>This paper's PDF hasn't been added to the site yet. <a href="${scholar}" target="_blank">Find it on Google Scholar ↗</a></p><p class="muted small">To embed it: save the PDF into the <code>pdf/</code> folder and add <code>pdf: 'pdf/filename.pdf'</code> (and optionally <code>doi: '10.xxxx/…'</code>) to entry #${p.n} in <code>data.js</code>.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

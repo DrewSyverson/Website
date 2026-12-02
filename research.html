@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research — Drew Syverson</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="zoom.js"></script>
+</head>
+<body>
+    <div class="page cols" style="grid-template-columns: minmax(0, 2fr) minmax(0, 3fr)">
+        <div>
+            <figure><img id="r0" alt="Research vessel deck at dusk"><figcaption class="muted">Deck operations at sea</figcaption></figure>
+            <figure><img id="r1" alt="Small boat off the Hawaiʻi coast"><figcaption class="muted">Coastal enhanced-weathering fieldwork, Hawaiʻi, 2022</figcaption></figure>
+        </div>
+        <div>
+            <h1>Research<br><span class="muted">Experimental Aqueous Geochemistry</span></h1>
+
+            <p>Our experimental research team focuses on many different perspectives of geochemistry using a number of tools:</p>
+            <div class="yl" style="grid-template-columns: 12px 1fr">
+                <div>–</div><div>High- and low-temperature experimental aqueous geochemistry (gold-cell and flow-through titanium hydrothermal reactors)</div>
+                <div>–</div><div>Mass spectrometry (multi-collector ICP-MS, thermal-ionization MS, gas chromatography)</div>
+                <div>–</div><div>Synchrotron radiation techniques (X-ray absorption spectroscopy, X-ray fluorescence microscopy)</div>
+                <div>–</div><div>Geochemical modeling of fluid–mineral–melt systems; electron microscopy</div>
+            </div>
+            <p style="margin-top:10px">These specific tools advance our understanding of:</p>
+
+            <h2 id="hydrothermal">Subseafloor and deep-sea hydrothermal processes</h2>
+            <p>The processes which take place in the subseafloor of the oceanic crust and in deep-sea hydrothermal systems along Earth's mid-ocean ridge system. These include, for example, sulfide mineralization, serpentinization and alteration of the oceanic crust, and phase separation of hydrothermal fluids. We quantify how these processes set the flux of metals (Fe, Cu, Zn, Os) and sulfur from the crust to seawater, today and through Earth history.</p>
+
+            <h2 id="isotopes">Non-traditional stable isotopes</h2>
+            <p>Non-traditional stable isotopes (e.g. Fe, Cu, Zn, Ca, Si, <sup>33,36</sup>S) at elevated temperatures and pressures representative of seafloor and continental hydrothermal environments, calibrated experimentally so that isotope signatures in vent fluids, sulfide deposits and the rock record can be read quantitatively.</p>
+
+            <h2 id="metallurgy">Hazardous elements and radionuclides in ore processing</h2>
+            <p>Refinement of metallurgy techniques that remove potentially hazardous elements and select radioactive isotopes (e.g. U and <sup>210</sup>Pb) from ore, such as from the Olympic Dam deposit, Australia — effectively providing constraints on how to mitigate the dispersal of hazardous materials into the environment.</p>
+
+            <h2 id="weathering">Oceanic crust weathering and bio-essential nutrients</h2>
+            <p>The mobility of bio-essential trace nutrients upon low-temperature weathering of the oceanic crust, off-axis of mid-ocean ridge environments, at conditions indicative of the early and modern Earth. These data can be used to examine the process-specific potential of oceanic crust weathering as a significant feedback associated with changes in atmospheric CO<sub>2</sub> and as a source of bioavailable nutrients to marine primary productivity.</p>
+
+            <h2 id="hydrogen">Geologic hydrogen and enhanced rock weathering</h2>
+            <p>Current DOE/ARPA-E–funded work on optimizing molecular hydrogen generation during low-temperature serpentinization of ultramafic rocks as a carbon-free energy source, and experiments and field studies (Hawaiʻi; Project Vesta) that calibrate enhanced rock weathering of olivine for atmospheric CO<sub>2</sub> removal using Si, Os and Sr isotopes.</p>
+
+            <h2>Facilities and techniques</h2>
+            <div class="yl" style="grid-template-columns: 12px 1fr">
+                <div>–</div><div>Hydrothermal reactor technology: gold-cell reactors and flow-through titanium reactors</div>
+                <div>–</div><div>Multi-collector ICP-MS and TIMS; gas chromatography; aqueous chemistry techniques</div>
+                <div>–</div><div>Synchrotron XAS/XFM — more than seven weeks of accumulated beam time (Australian Synchrotron, Advanced Photon Source, Advanced Light Source)</div>
+                <div>–</div><div>Electron microscopy; fluid–mineral–melt geochemical modeling</div>
+            </div>
+        </div>
+    </div>
+    <script src="data.js"></script>
+    <script>
+        SITE.researchImages.forEach((s, i) => document.getElementById('r' + i).src = s);
+        if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+    </script>
+</body>
+</html>

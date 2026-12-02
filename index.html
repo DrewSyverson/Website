@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drew Syverson</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="zoom.js"></script>
+</head>
+<body>
+    <div class="mobile-bar">
+        <a href="index.html">Drew Syverson</a>
+        <button id="menu-btn" type="button">Menu</button>
+    </div>
+
+    <div class="shell">
+        <nav class="nav" id="nav">
+            <div class="group">
+                <a href="home.html" target="content-frame" class="brand active">Drew Syverson</a>
+                <a href="research.html" target="content-frame">Research</a>
+                <a href="team.html" target="content-frame">Research Team</a>
+                <a href="honorary.html" target="content-frame">Honorary Members</a>
+            </div>
+            <div class="group">
+                <a href="publications.html" target="content-frame">Publications</a>
+                <div id="pub-nav"></div>
+            </div>
+            <div class="group">
+                <a href="funding.html" target="content-frame">Funding</a>
+                <a href="talks.html" target="content-frame">Talks &amp; Field Work</a>
+            </div>
+            <div class="group">
+                <a href="cv.html" target="content-frame">CV</a>
+                <a href="contact.html" target="content-frame">Contact</a>
+                <a href="https://scholar.google.com/citations?user=jLQl0R0AAAAJ&hl=en" target="_blank">Google Scholar ↗</a>
+            </div>
+            <div class="foot">
+                <div class="zoom"><button id="zoom-out" title="Smaller text">−</button><span class="lvl" id="zoom-lvl">100%</span><button id="zoom-in" title="Larger text">+</button></div>
+                <div style="margin-top:8px">© 2026 Drew Syverson</div>
+            </div>
+        </nav>
+
+        <main class="frame">
+            <iframe name="content-frame" id="content-frame" src="home.html" title="content"></iframe>
+        </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        /* paper sub-links under Publications (first-author-et-al. year) */
+        (function () {
+            const nav = document.getElementById('pub-nav');
+            const recent = PUBLICATIONS.filter(p => p.status === 'published' && p.year >= 2021);
+            const seen = {};
+            recent.forEach(p => { const k = p.authors.replace(/[*†]/g, '').split(',')[0].trim() + ' ' + p.year; seen[k] = (seen[k] || 0) + 1; });
+            const used = {};
+            recent.forEach(p => {
+                const first = p.authors.replace(/[*†]/g, '').split(',')[0].trim();
+                const k = first + ' ' + p.year;
+                let suffix = '';
+                if (seen[k] > 1) { used[k] = (used[k] || 0); suffix = 'abcdef'[used[k]++]; }
+                const a = document.createElement('a');
+                a.href = 'paper.html?n=' + p.n; a.target = 'content-frame'; a.className = 'sub';
+                a.textContent = first + ' et al. ' + p.year + suffix;
+                a.title = p.title;
+                nav.appendChild(a);
+            });
+            const more = document.createElement('a');
+            more.href = 'publications.html'; more.target = 'content-frame'; more.className = 'sub'; more.textContent = 'all →';
+            nav.appendChild(more);
+        })();
+
+        /* active state + close mobile menu */
+        const links = document.querySelectorAll('.nav a[target="content-frame"]');
+        links.forEach(a => a.addEventListener('click', () => {
+            links.forEach(x => x.classList.remove('active'));
+            a.classList.add('active');
+            document.body.classList.remove('menu-open');
+        }));
+
+        /* keep nav in sync when the iframe navigates on its own (e.g. links inside pages) */
+        const frame = document.getElementById('content-frame');
+        frame.addEventListener('load', () => {
+            try {
+                const file = frame.contentWindow.location.pathname.split('/').pop().split('?')[0];
+                links.forEach(x => x.classList.toggle('active', x.getAttribute('href').split('?')[0] === file && !x.classList.contains('sub')));
+                if (file === 'paper.html') {
+                    const n = new URLSearchParams(frame.contentWindow.location.search).get('n');
+                    links.forEach(x => { if (x.getAttribute('href') === 'paper.html?n=' + n) x.classList.add('active'); });
+                }
+            } catch (e) {}
+        });
+
+        /* zoom buttons: update this window, then push to the iframe via postMessage */
+        function showZoom() { document.getElementById('zoom-lvl').textContent = Math.round(dsZoom.get() * 100) + '%'; }
+        function pushZoom() { try { frame.contentWindow.postMessage({ dsZoom: dsZoom.get() }, '*'); } catch (e) {} }
+        function zoomTo(d) { dsZoom.step(d); showZoom(); pushZoom(); }
+        document.getElementById('zoom-in').onclick = () => zoomTo(0.1);
+        document.getElementById('zoom-out').onclick = () => zoomTo(-0.1);
+        window.addEventListener('message', e => { if (e.data && e.data.dsZoomRequest) pushZoom(); });
+        frame.addEventListener('load', pushZoom);
+        showZoom();
+        document.getElementById('menu-btn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+    </script>
+</body>
+</html>

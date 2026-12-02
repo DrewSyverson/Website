@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Team — Drew Syverson</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="zoom.js"></script>
+</head>
+<body>
+    <div class="page">
+        <h1>Research Team<br><span class="muted">Hydrothermal Geochemistry Team, UNC Charlotte</span></h1>
+        <p class="muted" style="max-width:90ch">Drew has mentored and co-advised 17 undergraduate, masters and PhD students and postdoctoral scholars at the University of Minnesota, Monash University, Yale University and UNC Charlotte — teaching the art of experimental design, geochemical modeling, aqueous chemistry, analytical techniques and data interpretation, publishing with students and guiding them through independent grant and fellowship applications.</p>
+        <div id="team" style="margin-top:24px"></div>
+    </div>
+    <script src="data.js"></script>
+    <script>
+        const ids = { 'PI – HydroGeo Team': 'pi', 'Postdoctoral Researchers': 'postdocs', 'Masters Students': 'masters', 'Undergraduate Students': 'undergrads', 'Past Lab Members': 'past' };
+        const root = document.getElementById('team');
+        const g = document.createElement('div'); g.className = 'grid'; root.appendChild(g);
+        TEAM.forEach(gr => {
+            gr.members.forEach((m, i) => {
+                const d = document.createElement('div'); d.className = 'member';
+                if (i === 0) d.id = ids[gr.group] || '';
+                d.innerHTML = `<img src="${m.img}" alt="${m.name}"><div><div class="role muted">${gr.group}</div><div class="name">${m.name}</div><p>${m.bio}</p></div>`;
+                g.appendChild(d);
+            });
+        });
+        if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+    </script>
+</body>
+</html>

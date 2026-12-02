@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publications — Drew Syverson</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="zoom.js"></script>
+</head>
+<body>
+    <div class="page">
+        <h1>Publications <span class="muted">— <a href="https://scholar.google.com/citations?user=jLQl0R0AAAAJ&hl=en" target="_blank">Google Scholar ↗</a></span></h1>
+        <p class="muted">† = students/postdoctoral scholars mentored or co-mentored · * = joint contribution · click a title to open the paper.</p>
+        <div class="ctl" id="ctl"></div>
+        <div id="list"></div>
+    </div>
+    <script src="data.js"></script>
+    <script>
+        const list = document.getElementById('list'), ctl = document.getElementById('ctl');
+        const SECTIONS = [
+            { key: 'published', label: 'Peer-reviewed publications' },
+            { key: 'report', label: 'Non peer-reviewed publications' },
+            { key: 'prep', label: 'Manuscripts in review, revision or preparation', match: s => s === 'in review' || s === 'in preparation' }
+        ];
+        let only = 'all';
+        [['all', 'All'], ['mentee', '† With students'], ['first', 'First-author']].forEach(([k, l]) => {
+            const b = document.createElement('button'); b.textContent = l; b.classList.toggle('on', k === only);
+            b.onclick = () => { only = k; [...ctl.children].forEach(x => x.classList.remove('on')); b.classList.add('on'); render(); };
+            ctl.appendChild(b);
+        });
+        const keep = p => only === 'all' || (only === 'mentee' && p.mentee) || (only === 'first' && /^\*?Syverson/.test(p.authors));
+        function fmt(p) {
+            const meta = [p.journal ? `<em>${p.journal}</em>` : '', p.vol].filter(Boolean).join(', ');
+            const tag = p.status === 'published' ? (p.pdf ? '<span class="tag">PDF</span>' : '') : `<span class="tag">${p.note || p.status}</span>`;
+            const t = p.status === 'published' ? `<a href="paper.html?n=${p.n}">${p.title}</a>` : p.title;
+            return `<div class="pub"><div class="n">${p.n}</div><div><span class="t">${t}</span>${tag}<br>${p.authors}${meta ? '. ' + meta : ''}</div><div class="yr">${p.year || ''}</div></div>`;
+        }
+        function render() {
+            list.innerHTML = '';
+            SECTIONS.forEach(s => {
+                const items = PUBLICATIONS.filter(p => s.match ? s.match(p.status) : p.status === s.key).filter(keep);
+                if (!items.length) return;
+                list.innerHTML += `<h2 style="margin-bottom:10px">${s.label}</h2>` + items.map(fmt).join('');
+            });
+        }
+        render();
+    </script>
+</body>
+</html>
